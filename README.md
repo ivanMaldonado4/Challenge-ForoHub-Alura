@@ -1,207 +1,242 @@
-# ForoHub
-ForoHub es una API RESTful creada para el programa ONE de Alura y Oracle, que permite gestionar un foro de discusión sobre diversos temas dentro de cursos. La API permite a los usuarios interactuar con tópicos, cursos y respuestas. Además, proporciona autenticación y autorización mediante tokens JWT.
+# 🚀 ForoHub API REST
 
-Nuestra API va a centrarse específicamente en los **tópicos**, y debe permitir a los usuarios:
-
-- Crear un nuevo tópico  
-- Mostrar todos los tópicos creados  
-- Mostrar un tópico específico  
-- Actualizar un tópico  
-- Eliminar un tópico  
-
-Es lo que conocemos comúnmente como **CRUD** (CREATE, READ, UPDATE, DELETE) y es muy parecido con lo que desarrollamos en el Hotel Alura, pero ahora usando un framework que va a facilitar mucho nuestro trabajo.
-
-Al final de nuestro desarrollo tendremos una **API REST** con las siguientes funcionalidades:
-
-- API con rutas implementadas siguiendo las mejores prácticas del modelo REST  
-- Validaciones realizadas según reglas de negocio  
-- Implementación de una base de datos para la persistencia de la información  
-- Servicio de autenticación/autorización para restringir el acceso a la información  
+API REST desarrollada con **Spring Boot 3** para la gestión de tópicos de un foro.
+Permite realizar operaciones CRUD completas, con autenticación y autorización mediante **JWT**.
 
 ---
 
-## 1 Configuración del Entorno de Desarrollo
+## 📌 Descripción del Proyecto
 
-Asegúrate de tener los siguientes programas, archivos y versiones:
+ForoHub es una API que permite a los usuarios autenticados:
 
-- **Java JDK**: versión 17 en adelante - [Descarga Java LTS](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html)  
-- **Maven**: versión 4 en adelante  
-- **Spring Boot**: versión 3 en adelante - [Spring Initializr](https://start.spring.io/)  
-- **MySQL**: versión 8 en adelante - [Instalador MySQL](https://dev.mysql.com/downloads/installer/)  
-- **IDE**: IntelliJ IDEA - opcional - [Descarga IntelliJ](https://www.jetbrains.com/es-es/idea/download/?section=windows)  
+* ✅ Crear un nuevo tópico
+* ✅ Listar todos los tópicos
+* ✅ Ver un tópico específico
+* ✅ Actualizar un tópico
+* ✅ Eliminar un tópico
 
-> Si tienes más experiencia con otro banco relacional, como PostgreSQL, puedes usarlo sin problemas.  
-
-**Artículos de referencia:**  
-- [Instalación de MySQL en Windows - Alura Latam](https://www.aluracursos.com/blog/mysql-desde-la-descarga-e-instalacion-hasta-su-primera-tabla)  
+La aplicación sigue las mejores prácticas del modelo **REST**, implementa validaciones de negocio, persistencia con base de datos relacional y control de acceso con **Spring Security + JWT**.
 
 ---
 
-## Configuración al crear el proyecto con Spring Initializr
+# 🛠 Tecnologías Usadas
 
-- Java (versión 17 en adelante)  
-- Maven (Initializr utiliza la versión 4)  
-- Spring Boot  
-- Proyecto en formato **JAR**  
-
-**Dependencias sugeridas:**  
-
-- Lombok  
-- Spring Web  
-- Spring Boot DevTools  
-- Spring Data JPA  
-- Flyway Migration  
-- MySQL Driver  
-- Validation  
-- Spring Security  
+* ☕ **Java 17+**
+* 🌱 **Spring Boot 3+**
+* 🔐 **Spring Security**
+* 🗄 **Spring Data JPA**
+* 🐬 **MySQL 8+**
+* 🔄 **Flyway Migration**
+* 📦 **Maven 4+**
+* 🧩 **Lombok**
+* 🧪 Postman / Insomnia (para pruebas)
+* 🔑 JWT (JSON Web Token – Auth0)
 
 ---
 
-## 2 Diagrama de Base de Datos
+# 🗄 Estructura de la Base de Datos
 
-Para crear un tópico necesitamos las siguientes informaciones:
+## 📌 Tabla: `topicos`
 
-- id  
-- título  
-- mensaje  
-- fecha de creación  
-- status (estado del tópico)  
-- autor  
-- curso  
+| Campo          | Tipo     | Descripción           |
+| -------------- | -------- | --------------------- |
+| id             | BIGINT   | Identificador único   |
+| titulo         | VARCHAR  | Título del tópico     |
+| mensaje        | TEXT     | Contenido del mensaje |
+| fecha_creacion | DATETIME | Fecha de creación     |
+| status         | VARCHAR  | Estado del tópico     |
+| autor          | VARCHAR  | Autor del tópico      |
+| curso          | VARCHAR  | Curso relacionado     |
 
-> Observación: Nuestro challenge se centra en los tópicos, por lo que el diagrama representa una base de datos más completa, pero no es obligatorio implementar todas las tablas presentes. Basta con centrarse en la tabla de tópicos.  
+### 🔐 Tabla: `usuarios`
 
-**Sugerencias de contenido:**  
-- [Descargar MySQL Server](https://www.aluracursos.com/blog/descargar-mysql-serve)  
-- [Base de datos relacional](https://www.aluracursos.com/blog/base-de-datos-relacional)  
-- [Normalización de base de datos](https://www.aluracursos.com/blog/normalizacion-en-base-de-datos)  
+| Campo    | Tipo    | Descripción           |
+| -------- | ------- | --------------------- |
+| id       | BIGINT  | Identificador único   |
+| login    | VARCHAR | Nombre de usuario     |
+| password | VARCHAR | Contraseña encriptada |
 
-**Herramientas de modelado:**  
-- [MySQL Workbench](https://www.mysql.com/products/workbench/)  
-- [Astah](https://astah.net/downloads/)  
-- [DBDesigner4](https://www.fabforce.net/dbdesigner4/downloads.php)  
-- [Lucidchart](https://lucid.app/documents#/dashboard)  
+> ⚠️ Las tablas son creadas mediante migraciones con Flyway.
 
 ---
 
-## 3 Instalación de MySQL
+# 🔗 Endpoints
 
-- Descarga e instala MySQL desde [aquí](https://dev.mysql.com/downloads/installer/)  
-- Artículo de referencia: [Instalación en Windows](https://www.aluracursos.com/blog/descargar-mysql-serve)  
+## 🔐 Autenticación
 
-**Configuración en el proyecto Spring:**  
+### POST `/login`
 
-- Agrega dependencias en `pom.xml`:
+Genera el token JWT.
 
-  - Validation  
-  - MySQL Driver  
-  - Spring Data JPA  
-  - Flyway Migration  
+**Request Body**
 
-- Configura `application.properties`:
+```json
+{
+  "login": "usuario",
+  "password": "contraseña"
+}
+```
+
+**Response**
+
+```json
+{
+  "token": "jwt_token_generado"
+}
+```
+
+---
+
+## 📚 Tópicos
+
+> ⚠️ Todos los endpoints requieren token JWT en el header:
+
+```
+Authorization: Bearer {token}
+```
+
+---
+
+### 🟢 Crear Tópico
+
+**POST** `/topicos`
+
+```json
+{
+  "titulo": "Duda sobre Spring",
+  "mensaje": "¿Cómo funciona JPA?",
+  "autor": "Juan",
+  "curso": "Spring Boot"
+}
+```
+
+---
+
+### 📄 Listar Tópicos
+
+**GET** `/topicos`
+
+Opcional:
+
+* Paginación
+* Orden por fecha
+* Filtro por curso y año
+
+---
+
+### 🔍 Detalle de Tópico
+
+**GET** `/topicos/{id}`
+
+---
+
+### ✏ Actualizar Tópico
+
+**PUT** `/topicos/{id}`
+
+---
+
+### ❌ Eliminar Tópico
+
+**DELETE** `/topicos/{id}`
+
+---
+
+# ⚙ Instalación y Ejecución
+
+## 1️⃣ Clonar el repositorio
+
+```bash
+git clone https://github.com/tu-usuario/forohub.git
+cd forohub
+```
+
+---
+
+## 2️⃣ Configurar Base de Datos
+
+Crear la base de datos en MySQL:
+
+```sql
+CREATE DATABASE forohub;
+```
+
+Configurar `application.properties`:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/{nombre}
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=update
-spring.flyway.enabled=true
-````
+spring.datasource.url=jdbc:mysql://localhost/forohub
+spring.datasource.username=tu_usuario
+spring.datasource.password=tu_password
 
-> Sugerencia: Antes de migraciones, crea la base de datos y configúrala.
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
 
----
-
-## 4 Registro de un nuevo tópico
-
-* Endpoint: `POST /topicos`
-* Datos enviados en JSON: título, mensaje, autor y curso
-* Usa `@RequestBody` para recibir los datos y `save` del `JpaRepository` para persistirlos
-* Validaciones: todos los campos son obligatorios; no permitir registros duplicados
-* Sugerencia: usa `@Valid` para validar datos
+jwt.secret=tu_clave_secreta
+jwt.expiration=86400000
+```
 
 ---
 
-## 5 Listado de tópicos
+## 3️⃣ Ejecutar el Proyecto
 
-* Endpoint: `GET /topicos`
-* Retorna: título, mensaje, fecha de creación, estado, autor y curso en JSON
-* Uso de `findAll()` de `JpaRepository`
-* Opcional: ordenar por fecha, filtrar por curso o año, paginación con `@PageableDefault`
+Desde la raíz del proyecto:
 
----
+```bash
+mvn clean install
+mvn spring-boot:run
+```
 
-## 6 Detalle de tópicos
+La API estará disponible en:
 
-* Endpoint: `GET /topicos/{id}`
-* Retorna los detalles del tópico solicitado
-* Usa `@PathVariable` para recibir el ID
-* Validación: verificar que el ID exista en la base de datos
-
----
-
-## 7 Actualización de tópico
-
-* Endpoint: `PUT /topicos/{id}`
-* Aplica las mismas reglas de negocio que el registro
-* Usa `@PathVariable` para el ID
-* Validación: verificar existencia con `Optional.isPresent()`
+```
+http://localhost:8080
+```
 
 ---
 
-## 8 Eliminación de tópico
+# 🔐 Autenticación
 
-* Endpoint: `DELETE /topicos/{id}`
-* Usa `@PathVariable` para el ID
-* Validación: verificar existencia antes de eliminar
-* Método `deleteById` de `JpaRepository`
+La API utiliza **Spring Security** junto con **JWT** para proteger los endpoints.
 
----
+## 📌 Flujo de autenticación
 
-## 9 Pruebas de la API
+1. El usuario envía credenciales a `/login`
+2. Si son válidas, se genera un **JWT**
+3. El cliente debe enviar el token en el header:
 
-* Puedes usar herramientas como:
+```
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
 
-  * [Postman](https://www.postman.com)
-  * [Insomnia](https://insomnia.rest)
-
----
-
-## 10 GitHub
-
-* Mantén tu proyecto actualizado en GitHub y actualiza el README con nuevas funcionalidades
+4. Un **Filter** valida el token en cada request.
+5. Si el token es válido, se permite el acceso a los recursos.
 
 ---
 
-## 11 Autenticación
+# 📌 Reglas de Negocio Implementadas
 
-* Solo usuarios autenticados pueden interactuar con la API
-* Agrega **Spring Security** si no lo hiciste
-* Configura `SecurityConfigurations` con `@Configuration` y `@EnableWebSecurity`
-* Usa `@RestController` y `@RequestMapping` para el controller de login
-* Recibe datos con `@PostMapping`, `@RequestBody` y `@Valid`
-
----
-
-## 12 Token JWT
-
-* Usa JWT para autenticación y seguridad
-* Agrega la biblioteca [Auth0 JWT](https://jwt.io/) en `pom.xml`
-* Implementa `TokenService` para generar y validar tokens
-* Configura fecha de expiración y contraseña secreta en `application.properties`
-* Inyecta la clase en tu controlador de autenticación
+* Todos los campos del tópico son obligatorios.
+* No se permiten tópicos duplicados (mismo título y mensaje).
+* Solo usuarios autenticados pueden acceder a la API.
+* El ID es obligatorio para operaciones de actualización, consulta y eliminación.
+* Validación de existencia antes de actualizar o eliminar.
 
 ---
 
-## 13 Control de acceso
+# 🧪 Pruebas
 
-* Usa el token JWT para autenticar acciones de CRUD de tópicos
-* Valida el token antes de cada solicitud
-* Sugerencia: crea un filter o interceptor para evitar repetir código
+Puedes probar la API usando:
+
+* Postman
+* Insomnia
+
+Agrega esta sección al final de tu `README.md` 👇
 
 ---
 
-## Autor
+## 👨‍💻 Autor
 
-Proyecto desarrollado por **Iván Maldonado** en el marco del curso *"Java y Spring Boot"* de **Alura Latam** junto con **Oracle, ONE G6**.
+Proyecto desarrollado por **Iván Maldonado** en el marco del curso *"Java y Spring Boot"* de **Alura Latam** junto con **Oracle**, programa **ONE G6 (Oracle Next Education)**.
+
+---
 
